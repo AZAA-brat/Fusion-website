@@ -1,26 +1,55 @@
 @import "tailwindcss";
 
+/* fusion: one teal accent blended into a warm stone neutral. Dark/light follows the OS. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f6f5f3;
+  --foreground: #1c1b1a;
+  --surface: #ffffff;
+  --muted: #74706b;
+  --line: #e6e3df;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --danger: #dc2626;
+  /* Status colors: shared by list, filters and chart (SVG fill accepts var()). */
+  --status-todo: #9ca3af;
+  --status-progress: #f59e0b;
+  --status-done: #16a34a;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #121211;
+    --foreground: #ecebe8;
+    --surface: #1c1b1a;
+    --muted: #9a958f;
+    --line: #2e2c2a;
+    --accent: #2dd4bf;
+    --accent-fg: #0b2b28;
+    --danger: #f87171;
+    --status-todo: #6b7280;
+    --status-progress: #fbbf24;
+    --status-done: #4ade80;
+  }
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-danger: var(--danger);
+  --color-todo: var(--status-todo);
+  --color-progress: var(--status-progress);
+  --color-done: var(--status-done);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans), system-ui, sans-serif;
 }
