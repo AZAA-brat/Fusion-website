@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { api, type ApiError } from "@/lib/api";
-import Categories, { type Category } from "./categories";
+import { allCategories, type Category } from "@/lib/categories";
 
 type Status = "todo" | "in_progress" | "done";
 type Task = {
@@ -33,18 +33,6 @@ function message(err: unknown) {
   return e.status === 404 ? "Task not found. It may have been deleted." : e.message ?? "Something went wrong.";
 }
 
-// Dropdowns need every category, so follow `next` until it is null.
-async function allCategories() {
-  const all: Category[] = [];
-  let path: string | null = "/api/categories/";
-  while (path) {
-    const page: Page<Category> = await api(path);
-    all.push(...page.results);
-    path = page.next && new URL(page.next).pathname + new URL(page.next).search;
-  }
-  return all;
-}
-
 export default function TasksPage() {
   const [filters, setFilters] = useState(NO_FILTERS);
   const [page, setPage] = useState(1);
@@ -60,9 +48,15 @@ export default function TasksPage() {
   const [categories, setCategories] = useState<Category[]>([]);
   const [editing, setEditing] = useState<Task | "new" | null>(null);
 
-  const loadCategories = () => allCategories().then(setCategories, (e) => setNotice(`Categories didn't load: ${message(e)}`));
   useEffect(() => {
-    loadCategories();
+    allCategories().then(
+      (cats) => {
+        setCategories(cats);
+        // A category deleted on the Categories page would make the kept filter answer 400.
+        setFilters((f) => (f.category && !cats.some((c) => String(c.id) === f.category) ? { ...f, category: "" } : f));
+      },
+      (e) => setNotice(`Categories didn't load: ${message(e)}`),
+    );
   }, []);
 
   useEffect(() => {
@@ -123,16 +117,6 @@ export default function TasksPage() {
           }}
         />
       )}
-
-      <Categories
-        categories={categories}
-        onChanged={(deletedId) => {
-          loadCategories();
-          if (deletedId === undefined) return;
-          if (filters.category === String(deletedId)) setFilter("category", "");
-          setReloads((n) => n + 1); // its tasks now show no category
-        }}
-      />
 
       <form
         className="flex gap-2"

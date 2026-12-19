@@ -1,53 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { api, type ApiError } from "@/lib/api";
+import { ApiStatus, useApi } from "@/lib/use-api";
 
 type Summary = { total: number; todo: number; in_progress: number; done: number; overdue: number; completion_rate: number };
 type Daily = { days: number; total_completed: number; results: { date: string; completed: number }[] };
 
-const DAY_OPTIONS = [7, 14, 30]; // API accepts 1 to 30
+const DAY_OPTIONS = [7, 14, 30]; 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const button = "rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background";
 
-// "2026-12-19" -> "19 Dec". Split the string: new Date() parses it as UTC and can shift the day.
 const dayLabel = (date: string) => {
   const [, m, d] = date.split("-");
   return `${Number(d)} ${MONTHS[Number(m) - 1]}`;
 };
-
-// Fetches on every mount (no-store), so numbers are fresh each time the page opens.
-function useApi<T>(path: string) {
-  const [attempt, setAttempt] = useState(0);
-  const key = `${path}#${attempt}`;
-  const [res, setRes] = useState<{ key: string; data?: T; error?: string }>({ key: "" });
-  useEffect(() => {
-    let live = true;
-    api<T>(path, { cache: "no-store" }).then(
-      (data) => live && setRes({ key, data }),
-      (e: ApiError) => live && setRes({ key, error: e.status === 0 ? `${e.message} Try again.` : e.message }),
-    );
-    return () => {
-      live = false;
-    };
-  }, [path, key]);
-  const loading = res.key !== key;
-  return { data: res.data, error: loading ? "" : res.error, loading, retry: () => setAttempt((n) => n + 1) };
-}
-
-function Status({ loading, error, retry }: { loading: boolean; error?: string; retry: () => void }) {
-  if (error)
-    return (
-      <div role="alert" className="space-y-2 text-sm text-danger">
-        <p className="whitespace-pre-line">{error}</p>
-        <button className={button} onClick={retry}>
-          Retry
-        </button>
-      </div>
-    );
-  return loading ? <p className="text-sm text-muted">Loading… The server may take up to a minute to wake up.</p> : null;
-}
 
 export default function ProgressPage() {
   const [days, setDays] = useState(7);
@@ -61,7 +28,7 @@ export default function ProgressPage() {
       <section className="space-y-4">
         <h1 className="text-xl font-semibold">Progress</h1>
         {!s || summary.error ? (
-          <Status {...summary} />
+          <ApiStatus {...summary} />
         ) : s.total === 0 ? (
           <p className="text-sm text-muted">No tasks yet. Create one on the Tasks page to see your progress.</p>
         ) : (
@@ -123,7 +90,7 @@ export default function ProgressPage() {
           </div>
         </div>
         {!d || daily.error ? (
-          <Status {...daily} />
+          <ApiStatus {...daily} />
         ) : (
           <div className={daily.loading ? "opacity-60" : ""}>
             <p className="text-sm text-muted">

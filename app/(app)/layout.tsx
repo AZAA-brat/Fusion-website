@@ -1,27 +1,22 @@
 import Link from "next/link";
 import AuthGuard from "./auth-guard";
-import LogoutButton from "./logout-button";
+import Nav from "./nav";
 import Logo from "../logo";
 
 export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="border-b border-line bg-surface">
-        <nav className="mx-auto flex max-w-3xl items-center gap-1 px-4 py-3 text-sm">
+        <div className="mx-auto flex max-w-3xl items-center px-4 py-3 text-sm">
           <Link href="/tasks" className="mr-auto flex items-center gap-2 text-lg font-semibold">
             <Logo size={28} />
             Fusion
           </Link>
-          <Link href="/tasks" className="rounded-lg px-3 py-1.5 text-muted hover:text-foreground">
-            Tasks
-          </Link>
-          <Link href="/progress" className="rounded-lg px-3 py-1.5 text-muted hover:text-foreground">
-            Progress
-          </Link>
-          <LogoutButton />
-        </nav>
+        </div>
       </header>
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 py-6">
+      <Nav />
+      {/* Room for the fixed nav: bottom on phones, top on sm+. */}
+      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28 sm:pt-12 sm:pb-6">
         <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
           <AuthGuard />
           {children}
