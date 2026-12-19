@@ -25,7 +25,7 @@ export function NavBar({ items, className = "", children }: NavBarProps) {
   const pathname = usePathname()
 
   return (
-    <nav className={`fixed bottom-0 left-1/2 z-50 mb-6 -translate-x-1/2 sm:top-0 sm:bottom-auto sm:mb-0 sm:pt-6 ${className}`}>
+    <nav className={`fixed bottom-0 left-1/2 z-50 mb-6 -translate-x-1/2 sm:top-0 sm:bottom-auto sm:mb-0 sm:pt-3 ${className}`}>
       <div className="flex items-center gap-1 rounded-full border border-line bg-background/5 px-1 py-1 shadow-lg backdrop-blur-lg sm:gap-3">
         {items.map((item) => {
           const Icon = item.icon
