@@ -100,7 +100,6 @@ export default function ProgressPage() {
               <p className="mt-2 text-sm text-muted">Nothing completed in this period yet. Mark a task done to see it here.</p>
             ) : (
               <>
-                {/* Recharts needs a parent with a fixed height, or the chart renders 0px tall. */}
                 <div className="mt-3 h-60">
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart data={d.results} margin={{ top: 8, right: 4, left: -16, bottom: 0 }}>

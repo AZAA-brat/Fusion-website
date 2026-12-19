@@ -27,7 +27,6 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
       if (isRegister) await api("/api/auth/register/", { method: "POST", auth: false, body: JSON.stringify(form) });
       const { token } = await api<{ token: string }>("/api/auth/login/", { method: "POST", auth: false, body: JSON.stringify(login) });
       setToken(token);
-      // cacheComponents keeps this page's state after navigation: clear the password and pending flag.
       formEl.reset();
       router.replace("/tasks");
     } catch (err) {
@@ -39,7 +38,6 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <main className="flex flex-1">
-      {/* ASCII wake fills the left side; hidden on phones so the form gets the whole width. */}
       <div className="relative hidden min-w-0 flex-1 overflow-hidden md:block">
         <WakeGlyph className="absolute inset-0 h-full w-full" />
       </div>

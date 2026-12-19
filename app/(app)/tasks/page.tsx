@@ -41,7 +41,6 @@ export default function TasksPage() {
   const [reloads, setReloads] = useState(0);
   const query = String(new URLSearchParams(Object.entries({ ...filters, page: String(page) }).filter(([, v]) => v)));
   const key = `${query}#${reloads}`;
-  // Which request finished last; loading/error are derived from it instead of set inside the effect.
   const [result, setResult] = useState({ key: "", error: "" });
   const loading = result.key !== key;
   const error = loading ? "" : result.error;
@@ -52,7 +51,6 @@ export default function TasksPage() {
     allCategories().then(
       (cats) => {
         setCategories(cats);
-        // A category deleted on the Categories page would make the kept filter answer 400.
         setFilters((f) => (f.category && !cats.some((c) => String(c.id) === f.category) ? { ...f, category: "" } : f));
       },
       (e) => setNotice(`Categories didn't load: ${message(e)}`),
@@ -69,7 +67,6 @@ export default function TasksPage() {
       })
       .catch((e: ApiError) => {
         if (!live) return;
-        // Deleting the last task on the last page leaves `page` past the end; DRF answers 404.
         if (e.status === 404 && page > 1) setPage(page - 1);
         else setResult({ key, error: e.status === 0 ? `${e.message} Try again.` : e.message });
       });
@@ -225,7 +222,6 @@ export default function TasksPage() {
                     </span>
                     <span>{PRIORITY[t.priority]} priority</span>
                     {categoryName(t.category) && <span>{categoryName(t.category)}</span>}
-                    {/* deadline is a plain date: shown as-is, never through Date/timezones */}
                     {t.deadline && <span className={t.is_overdue ? "font-medium text-danger" : ""}>Due {t.deadline}{t.is_overdue && " (overdue)"}</span>}
                   </p>
                 </div>
@@ -289,7 +285,6 @@ function TaskForm({ task, categories, onCancel, onSaved }: { task?: Task; catego
       priority: Number(f.get("priority")) as Task["priority"],
       deadline: (f.get("deadline") as string) || null,
     };
-    // PATCH sends only changed fields: an unchanged past deadline would otherwise give 400.
     if (task) for (const k of Object.keys(body) as (keyof Task)[]) if ((body[k] ?? "") === (task[k] ?? "")) delete body[k];
     if (task && Object.keys(body).length === 0) return onCancel();
 
@@ -300,7 +295,7 @@ function TaskForm({ task, categories, onCancel, onSaved }: { task?: Task; catego
       onSaved();
     } catch (err) {
       setError(message(err));
-      if ((err as ApiError).status === 404) onSaved(); // gone: back to the refreshed list
+      if ((err as ApiError).status === 404) onSaved(); 
     } finally {
       setPending(false);
     }

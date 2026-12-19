@@ -2,27 +2,10 @@
 
 import { useEffect, useRef } from "react";
 
-// ---------------------------------------------------------------------------
-// WakeGlyph — a full-bleed monospace character-comet field. A sparse, static
-// ambient scatter sits at rest; the pointer stamps a "heat" value into the
-// cells it passes over, and each stamped cell decays back toward the ambient
-// floor at a rate fixed at stamp time — a fast pass stamps many cells at a
-// low, quick-decaying heat (a long, thin, short-lived wake), a slow pass
-// stamps fewer cells at high heat with a slow decay rate (a fat, lingering
-// blob). Direct-DOM rAF over a persistent Float32Array grid, glyph density
-// mapped from an ASCII ramp, theme-aware ink read via getComputedStyle.
-// ---------------------------------------------------------------------------
-
 const RAMP = " .:-=+*#%@";
 
-export interface WakeGlyphProps {
-  /** grid cell size in px */
-  cellSize?: number;
-  /** extra classes merged onto the rendered root element */
-  className?: string;
-}
+export interface WakeGlyphProps {cellSize?: number; className?: string;}
 
-// deterministic PRNG so the ambient scatter is stable within a session
 function mulberry32(seed: number) {
   let a = seed >>> 0;
   return () => {
@@ -79,7 +62,6 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
       rate = new Float32Array(n).fill(1.4);
       ambient = new Float32Array(n);
 
-      // sparse, near-silent ground state: a static seeded scatter of faint cells
       const rand = mulberry32(0xa53f9c1 ^ (cols * 71 + rows));
       for (let i = 0; i < n; i++) {
         if (rand() < 0.035) ambient[i] = 0.08 + rand() * 0.14;
@@ -111,8 +93,6 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
       ctx.globalAlpha = 1;
     };
 
-    // stamp a soft circular blot of heat around a grid cell, recording the
-    // decay rate (higher = faster fade) that this pass's speed implies.
     const stamp = (
       px: number,
       py: number,
@@ -151,15 +131,11 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
         const dist = Math.hypot(dx, dy);
         const dt = Math.max(1, now - pointer.t);
         const speed = dist / dt; // px/ms
-
-        // velocity-dependent stamp: fast = thin+quick-fading, slow = fat+lingering
         const radiusCells = Math.max(
           0.6,
           Math.min(2.6, 2.4 / (1 + speed * 1.6)),
         );
         const decayRate = Math.max(0.8, Math.min(4.5, 1.0 + speed * 3.2));
-
-        // sample along the path so a fast pass doesn't leave gaps between frames
         const steps = Math.max(1, Math.ceil(dist / (cellSize * 0.5)));
         for (let s = 1; s <= steps; s++) {
           const t = s / steps;
@@ -193,7 +169,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
 
     resize();
     if (reduced) {
-      draw(); // ambient-only static frame; pointer wake is skipped entirely
+      draw();
     } else {
       canvas.addEventListener("pointermove", onPointerMove);
       canvas.addEventListener("pointerleave", onPointerLeave);
@@ -211,8 +187,6 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
     };
     window.addEventListener("resize", onResize);
 
-    // the site's theme toggle flips a `.dark` class on <html> live, with no
-    // remount — watch it so the glyph color updates without a page reload
     const themeObserver = new MutationObserver(() => {
       fg = getComputedStyle(canvas).color;
       if (reduced) draw();
