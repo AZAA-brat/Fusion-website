@@ -44,6 +44,9 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
     let raf = 0;
     let last = 0;
     const pointer = { x: -1, y: -1, t: 0, has: false };
+    const ghost = { x: -1, y: -1, t: 0, has: false };
+    const IDLE_MS = 1000;
+    let lastInput = -Infinity;
 
     const resize = () => {
       dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -71,6 +74,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
     const draw = () => {
       const { width, height } = canvas.getBoundingClientRect();
       ctx.clearRect(0, 0, width, height);
+      fg = getComputedStyle(canvas).color;
       ctx.fillStyle = fg;
       for (let gy = 0; gy < rows; gy++) {
         for (let gx = 0; gx < cols; gx++) {
@@ -120,11 +124,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
       }
     };
 
-    const onPointerMove = (e: PointerEvent) => {
-      const rect = canvas.getBoundingClientRect();
-      const x = e.clientX - rect.left;
-      const y = e.clientY - rect.top;
-      const now = performance.now();
+    const trail = (pointer: typeof ghost, x: number, y: number, now: number) => {
       if (pointer.has) {
         const dx = x - pointer.x;
         const dy = y - pointer.y;
@@ -150,6 +150,24 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
       pointer.has = true;
     };
 
+    const onPointerMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect();
+      const now = performance.now();
+      lastInput = now;
+      ghost.has = false; 
+      trail(pointer, e.clientX - rect.left, e.clientY - rect.top, now);
+    };
+    const autopilot = (now: number) => {
+      const { width, height } = canvas.getBoundingClientRect();
+      const t = now / 1000 * 0.4;
+      trail(
+        ghost,
+        width / 2 + width * 0.38 * Math.sin(t),
+        height / 2 + height * 0.3 * Math.sin(2 * t),
+        now,
+      );
+    };
+
     const onPointerLeave = () => {
       pointer.has = false;
     };
@@ -163,6 +181,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
           if (heat[i]! < 0) heat[i] = 0;
         }
       }
+      if (now - lastInput > IDLE_MS) autopilot(now);
       draw();
       raf = requestAnimationFrame(loop);
     };
@@ -172,6 +191,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
       draw();
     } else {
       canvas.addEventListener("pointermove", onPointerMove);
+      canvas.addEventListener("pointerdown", onPointerMove);
       canvas.addEventListener("pointerleave", onPointerLeave);
       raf = requestAnimationFrame(loop);
     }
@@ -193,7 +213,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
     });
     themeObserver.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["class"],
+      attributeFilter: ["class", "data-theme"],
     });
 
     return () => {
@@ -202,6 +222,7 @@ export function WakeGlyph({ cellSize = 12, className = "" }: WakeGlyphProps) {
       themeObserver.disconnect();
       window.removeEventListener("resize", onResize);
       canvas.removeEventListener("pointermove", onPointerMove);
+      canvas.removeEventListener("pointerdown", onPointerMove);
       canvas.removeEventListener("pointerleave", onPointerLeave);
     };
   }, [cellSize]);
