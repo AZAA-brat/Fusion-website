@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { api, type ApiError } from "@/lib/api";
 import { setToken } from "@/lib/token";
-import AsciiFluid from "./ascii-fluid";
+import WakeGlyph from "@/components/ui/background-ascii-wake";
 import Logo from "./logo";
 
 const input =
@@ -40,7 +40,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <main className="relative flex flex-1 items-center justify-center px-4 py-10 md:justify-end md:pr-[10vw]">
-      <AsciiFluid />
+      {/* Listens on its own canvas, so it sits behind the form without pointer-events-none. */}
+      <WakeGlyph className="absolute inset-0" />
       <form
         onSubmit={onSubmit}
         className="relative w-full max-w-sm space-y-3 rounded-3xl border border-line bg-surface/80 p-8 shadow-xl backdrop-blur-md"
