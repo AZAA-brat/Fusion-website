@@ -14,8 +14,7 @@
   --status-done: #16a34a;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
+[data-theme="dark"] {
     --background: #121211;
     --foreground: #ecebe8;
     --surface: #1c1b1a;
@@ -27,7 +26,6 @@
     --status-todo: #6b7280;
     --status-progress: #fbbf24;
     --status-done: #4ade80;
-  }
 }
 
 @theme inline {
