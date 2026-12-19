@@ -148,7 +148,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Category'
           description: ''
-  /api/categories/{id}:
+  /api/categories/{id}/:
     get:
       operationId: categories_retrieve
       summary: Get category by id
@@ -303,11 +303,11 @@ paths:
           type: string
           enum:
           - done
-          - in progress
+          - in_progress
           - todo
         description: |-
           * `todo` - Todo
-          * `in progress` - In Progress
+          * `in_progress` - In Progress
           * `done` - Done
       tags:
       - Task
@@ -346,7 +346,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/Task'
           description: ''
-  /api/tasks/{id}:
+  /api/tasks/{id}/:
     get:
       operationId: tasks_retrieve
       summary: Get task by id
@@ -573,7 +573,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/PriorityEnum'
           minimum: 0
-          maximum: 32767
+          maximum: 9223372036854775807
         deadline:
           type: string
           format: date
@@ -626,12 +626,12 @@ components:
     StatusEnum:
       enum:
       - todo
-      - in progress
+      - in_progress
       - done
       type: string
       description: |-
         * `todo` - Todo
-        * `in progress` - In Progress
+        * `in_progress` - In Progress
         * `done` - Done
     Task:
       type: object
@@ -653,7 +653,7 @@ components:
           allOf:
           - $ref: '#/components/schemas/PriorityEnum'
           minimum: 0
-          maximum: 32767
+          maximum: 9223372036854775807
         deadline:
           type: string
           format: date

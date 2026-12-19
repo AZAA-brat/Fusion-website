@@ -25,8 +25,8 @@ export default function AuthForm({ mode }: { mode: "login" | "register" }) {
     setError("");
     setPending(true);
     try {
-      if (isRegister) await api("/api/auth/register/", { method: "POST", body: JSON.stringify(form) });
-      const { token } = await api<{ token: string }>("/api/auth/login/", { method: "POST", body: JSON.stringify(login) });
+      if (isRegister) await api("/api/auth/register/", { method: "POST", auth: false, body: JSON.stringify(form) });
+      const { token } = await api<{ token: string }>("/api/auth/login/", { method: "POST", auth: false, body: JSON.stringify(login) });
       setToken(token);
       // cacheComponents keeps this page's state after navigation: clear the password and pending flag.
       formEl.reset();
