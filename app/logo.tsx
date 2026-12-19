@@ -1,9 +1,7 @@
 import { useId } from "react";
 
-// fusion mark: a sphere shading from light (left) to black (right), crossed by white diagonal stripes.
-// Fixed colors, so it reads the same on light and dark backgrounds.
 export default function Logo({ size = 32, className }: { size?: number; className?: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, ""); // unique per instance; safe inside url(#...)
+  const id = useId().replace(/[^a-zA-Z0-9]/g, ""); 
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" className={className} aria-hidden="true">
       <defs>

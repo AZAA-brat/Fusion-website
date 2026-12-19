@@ -7,7 +7,6 @@ import { allCategories, type Category } from "@/lib/categories";
 const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-accent";
 const button = "shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background disabled:opacity-50";
 
-// Show the server's messages for `name` (e.g. "Category already exists"), else the general message.
 function nameError(err: unknown) {
   const e = err as ApiError;
   if (e.status === 404) return "Category not found. It may have been deleted.";
@@ -20,9 +19,6 @@ export default function CategoriesPage() {
   const [loadError, setLoadError] = useState("");
   const [renaming, setRenaming] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
-
-  // Reload after every change. Deleted categories' tasks get category null on the server;
-  // the tasks page refetches when opened, so it shows that without extra work here.
   const onChanged = useCallback(() => {
     allCategories().then(
       (c) => {

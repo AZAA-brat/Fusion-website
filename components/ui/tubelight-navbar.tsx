@@ -4,12 +4,12 @@ import type { ReactNode } from "react"
 import { motion } from "framer-motion"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import type { LucideIcon } from "lucide-react"
+import { IconType } from "react-icons"
 
 interface NavItem {
   name: string
   url: string
-  icon: LucideIcon
+  icon: IconType
 }
 
 interface NavBarProps {
@@ -39,9 +39,9 @@ export function NavBar({ items, className = "", children }: NavBarProps) {
               aria-current={isActive ? "page" : undefined}
               className={`${navItemClass} ${isActive ? "bg-line/60 text-foreground" : ""}`}
             >
-              <span className="hidden md:inline">{item.name}</span>
-              <span className="md:hidden">
-                <Icon size={18} strokeWidth={2.5} />
+              <span className="flex items-center gap-2">
+                <Icon size={18} aria-hidden />
+                <span className="hidden md:inline">{item.name}</span>
               </span>
               {isActive && (
                 <motion.div

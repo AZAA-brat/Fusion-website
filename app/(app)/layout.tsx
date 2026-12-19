@@ -7,9 +7,8 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
   return (
     <>
       <header className="border-b border-line bg-surface">
-        {/* sm+: 70px tall so the fixed nav pill (46px, 12px from the top) sits centered inside the header. */}
         <div className="mx-auto flex max-w-3xl items-center px-4 py-3 text-sm sm:h-[70px] sm:py-0">
-          <Link href="/tasks" className="mr-auto flex items-center gap-2 text-lg font-semibold">
+          <Link href="/tasks" className="-ml-15 mr-auto flex items-center gap-2 text-lg font-semibold">
             <Logo size={28} />
             Fusion
           </Link>
