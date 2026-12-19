@@ -1,6 +1,7 @@
 import { clearToken, getToken } from "./token";
 
-export type ApiError = { status: number; message: string };
+// body: the parsed 400 body, for showing a field's messages next to that field.
+export type ApiError = { status: number; message: string; body?: unknown };
 
 // DRF error bodies: {"detail": "..."} or {"field": ["msg", ...], "non_field_errors": [...]}.
 export function errorMessage(body: unknown, fallback: string): string {
@@ -12,13 +13,14 @@ export function errorMessage(body: unknown, fallback: string): string {
   return lines.join("\n") || fallback;
 }
 
-export async function api<T = unknown>(path: string, init: RequestInit = {}): Promise<T> {
+// auth: false for register and login: a stale token makes those public endpoints answer 401.
+export async function api<T = unknown>(path: string, { auth = true, ...init }: RequestInit & { auth?: boolean } = {}): Promise<T> {
   const base = process.env.NEXT_PUBLIC_API_URL;
   if (!base) throw { status: 0, message: "NEXT_PUBLIC_API_URL is not set" } satisfies ApiError;
 
   const headers = new Headers(init.headers);
   if (init.body) headers.set("Content-Type", "application/json");
-  const token = getToken();
+  const token = auth && getToken();
   if (token) headers.set("Authorization", `Token ${token}`);
 
   let res: Response;
@@ -40,6 +42,6 @@ export async function api<T = unknown>(path: string, init: RequestInit = {}): Pr
     // eslint-disable-next-line @next/next/no-location-assign-relative-destination
     window.location.assign("/login");
   }
-  if (!res.ok) throw { status: res.status, message: errorMessage(body, res.statusText || "Request failed") } satisfies ApiError;
+  if (!res.ok) throw { status: res.status, message: errorMessage(body, res.statusText || "Request failed"), body } satisfies ApiError;
   return body as T;
 }
