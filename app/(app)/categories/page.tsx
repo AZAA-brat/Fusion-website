@@ -1,9 +1,8 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useCallback, useEffect, useId, useState } from "react";
 import { api, type ApiError } from "@/lib/api";
-
-export type Category = { id: number; name: string };
+import { allCategories, type Category } from "@/lib/categories";
 
 const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-accent";
 const button = "shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background disabled:opacity-50";
@@ -16,10 +15,24 @@ function nameError(err: unknown) {
   return name ? name.join(" ") : e.message ?? "Something went wrong.";
 }
 
-// onChanged(deletedId?): parent reloads categories, and tasks when one was deleted.
-export default function Categories({ categories, onChanged }: { categories: Category[]; onChanged: (deletedId?: number) => void }) {
+export default function CategoriesPage() {
+  const [categories, setCategories] = useState<Category[] | null>(null);
+  const [loadError, setLoadError] = useState("");
   const [renaming, setRenaming] = useState<number | null>(null);
   const [notice, setNotice] = useState("");
+
+  // Reload after every change. Deleted categories' tasks get category null on the server;
+  // the tasks page refetches when opened, so it shows that without extra work here.
+  const onChanged = useCallback(() => {
+    allCategories().then(
+      (c) => {
+        setCategories(c);
+        setLoadError("");
+      },
+      (e: ApiError) => setLoadError(e.status === 0 ? `${e.message} Try again.` : e.message),
+    );
+  }, []);
+  useEffect(onChanged, [onChanged]);
 
   async function remove(c: Category) {
     if (!confirm(`Delete category "${c.name}"? Its tasks are kept and will have no category.`)) return;
@@ -29,13 +42,13 @@ export default function Categories({ categories, onChanged }: { categories: Cate
     } catch (e) {
       setNotice(nameError(e));
     }
-    onChanged(c.id);
+    onChanged();
   }
 
   return (
-    <details className="rounded-xl border border-line p-3 text-sm">
-      <summary className="cursor-pointer font-medium">Categories ({categories.length})</summary>
-      <div className="mt-3 space-y-3">
+    <div className="space-y-4 text-sm">
+      <h1 className="text-xl font-semibold">Categories</h1>
+      <div className="space-y-3">
         <NameForm
           submitLabel="Add"
           save={async (name) => {
@@ -49,7 +62,16 @@ export default function Categories({ categories, onChanged }: { categories: Cate
             {notice}
           </p>
         )}
-        {categories.length === 0 ? (
+        {loadError ? (
+          <div role="alert" className="space-y-2 text-danger">
+            <p className="whitespace-pre-line">{loadError}</p>
+            <button className={button} onClick={onChanged}>
+              Retry
+            </button>
+          </div>
+        ) : !categories ? (
+          <p className="text-muted">Loading… The server may take up to a minute to wake up.</p>
+        ) : categories.length === 0 ? (
           <p className="text-muted">No categories yet.</p>
         ) : (
           <ul className="divide-y divide-line">
@@ -86,7 +108,7 @@ export default function Categories({ categories, onChanged }: { categories: Cate
           </ul>
         )}
       </div>
-    </details>
+    </div>
   );
 }
 
