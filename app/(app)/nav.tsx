@@ -13,18 +13,21 @@ const items = [
 
 export default function Nav() {
   const { scrollY } = useScroll();
-  const [ hidden, setHidden ]= useState(false);
+  const [ offset, setOffset ]= useState(0);
 
   useMotionValueEvent(scrollY, "change", (current) => {
     const previous = scrollY.getPrevious() ?? 0;
-    setHidden(current > previous && current > 150);
+    const hide = current > previous && current > 150;
+    // Pill sits at the top on sm+ (hide upward) and at the bottom on phones (hide downward).
+    setOffset(hide ? (matchMedia("(min-width: 640px)").matches ? -100 : 100) : 0);
 });
 
   return (
+    // The transform makes this the pill's containing block, so it must sit where the pill does: bottom on phones, top on sm+.
     <motion.div
-      animate={{y: hidden ? -100: 0}}
+      animate={{y: offset}}
       transition={{ type: "spring", stiffness: 250, damping: 15}}
-      className="fixed inset-x-0 top-0 z-50"
+      className="fixed inset-x-0 bottom-0 z-50 sm:top-0 sm:bottom-auto"
       >
       <NavBar items={items} />
     </motion.div>

@@ -1,6 +1,5 @@
 @import "tailwindcss";
 
-/* fusion: one teal accent blended into a warm stone neutral. Dark/light follows the OS. */
 :root {
   --background: #f6f5f3;
   --foreground: #1c1b1a;
@@ -10,7 +9,6 @@
   --accent: #0f766e;
   --accent-fg: #ffffff;
   --danger: #dc2626;
-  /* Status colors: shared by list, filters and chart (SVG fill accepts var()). */
   --status-todo: #9ca3af;
   --status-progress: #f59e0b;
   --status-done: #16a34a;
@@ -23,8 +21,8 @@
     --surface: #1c1b1a;
     --muted: #9a958f;
     --line: #2e2c2a;
-    --accent: #2dd4bf;
-    --accent-fg: #0b2b28;
+    --accent: #52525b;
+    --accent-fg: #ffffff;
     --danger: #f87171;
     --status-todo: #6b7280;
     --status-progress: #fbbf24;
