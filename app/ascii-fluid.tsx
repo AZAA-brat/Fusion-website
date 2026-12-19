@@ -3,8 +3,8 @@
 import { useEffect, useRef } from "react";
 import { createField, splat, step } from "@/lib/fluid";
 
-const CELL = 13; // px per character
-const BRUSH = 54; // brush radius in px, so the wave size does not depend on CELL
+const CELL = 10; // px per character
+const BRUSH = 27; // brush radius in px, so the wave size does not depend on CELL
 const COLOR = "#8b5cf6"; // violet trail, fixed in both themes
 const RAMP = " .:-+x*%#@";
 const IDLE_MS = 1500; // after this long without pointer movement, a virtual pointer wanders
