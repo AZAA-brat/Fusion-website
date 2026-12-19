@@ -10,7 +10,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         <nav className="mx-auto flex max-w-3xl items-center gap-1 px-4 py-3 text-sm">
           <Link href="/tasks" className="mr-auto flex items-center gap-2 text-lg font-semibold">
             <Logo size={28} />
-            fusion
+            Fusion
           </Link>
           <Link href="/tasks" className="rounded-lg px-3 py-1.5 text-muted hover:text-foreground">
             Tasks
