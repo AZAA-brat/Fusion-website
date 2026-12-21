@@ -15,7 +15,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
         </div>
       </header>
       <Nav />
-      <main className="mx-auto w-full max-w-3xl flex-1 px-4 pt-6 pb-28 sm:pb-6">
+      <main className="mx-auto w-full max-w-3xl flex-1 has-[[data-wide]]:max-w-none px-4 pt-6 pb-28 sm:pb-6">
         <div className="rounded-2xl border border-line bg-surface p-4 sm:p-6">
           <AuthGuard />
           {children}
