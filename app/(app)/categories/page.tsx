@@ -4,7 +4,7 @@ import { useCallback, useEffect, useId, useState } from "react";
 import { api, type ApiError } from "@/lib/api";
 import { allCategories, type Category } from "@/lib/categories";
 
-const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-accent";
+const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-muted";
 const button = "shrink-0 rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background disabled:opacity-50";
 
 function nameError(err: unknown) {

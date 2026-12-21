@@ -24,7 +24,7 @@ const PRIORITY: Record<number, string> = { 1: "Low", 2: "Medium", 3: "High" };
 const NO_FILTERS: Filters = { status: "", priority: "", category: "", overdue: "", search: "", ordering: "" };
 const PAGE_SIZE = 10;
 
-const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-accent";
+const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-muted";
 const button = "rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background disabled:opacity-50";
 const primary = "rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-60";
 
