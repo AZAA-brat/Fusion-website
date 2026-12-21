@@ -19,7 +19,7 @@ export default function Intro() {
       monoFamily="var(--font-geist-mono), ui-monospace, monospace"
       label="Fusion"
       caption="Loading"
-      message="Welcome to your workplace"
+      message="Welcome to your workplace!"
       onComplete={() => setDone(true)}
     />
   );
