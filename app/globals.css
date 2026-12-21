@@ -67,3 +67,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .pop-in, .bar-rise { animation: none !important; }
 }
+
+.intro-seen .intro { display: none; }
