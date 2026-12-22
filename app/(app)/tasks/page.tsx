@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { api, type ApiError } from "@/lib/api";
 import { allCategories, type Category } from "@/lib/categories";
+import { StackingNavbar } from "@/components/ui/stacking-navbar";
 
 type Status = "todo" | "in_progress" | "done";
 type Task = {
@@ -27,6 +28,13 @@ const PAGE_SIZE = 10;
 const field = "w-full rounded-lg border border-line bg-background px-3 py-2 outline-none focus:border-accent";
 const button = "rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background disabled:opacity-50";
 const primary = "rounded-lg bg-accent px-4 py-2 text-sm font-medium text-accent-fg hover:opacity-90 disabled:opacity-60";
+
+function dayFromToday(n: number) {
+  const d = new Date();
+  d.setDate(d.getDate() + n);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}
+const QUICK_DAYS: [string, number | null][] = [["Tomorrow", 1], ["+1 week", 7]];
 
 function message(err: unknown) {
   const e = err as ApiError;
@@ -94,185 +102,187 @@ export default function TasksPage() {
   const pages = data ? Math.max(1, Math.ceil(data.count / PAGE_SIZE)) : 1;
 
   return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between gap-2">
-        <h1 className="text-xl font-semibold">Tasks</h1>
-        {editing !== "new" && (
-          <button className={primary} onClick={() => setEditing("new")}>
-            New task
-          </button>
+    <div data-wide className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      <div className="space-y-4 rounded-xl border border-line p-4">
+        <div className="flex items-center justify-between gap-2">
+          <h1 className="text-xl font-semibold">Tasks</h1>
+          {editing !== "new" && (
+            <button className={primary} onClick={() => setEditing("new")}>
+              New task
+            </button>
+          )}
+        </div>
+
+        {editing === "new" && (
+          <TaskForm
+            categories={categories}
+            onCancel={() => setEditing(null)}
+            onSaved={() => {
+              setEditing(null);
+              setReloads((n) => n + 1);
+            }}
+          />
+        )}
+
+        <form
+          className="flex gap-2"
+          onSubmit={(e) => {
+            e.preventDefault();
+            setFilter("search", String(new FormData(e.currentTarget).get("search")).trim());
+          }}
+        >
+          <label className="flex-1">
+            <span className="sr-only">Search title and description</span>
+            <input name="search" type="search" placeholder="Search tasks" className={field} />
+          </label>
+          <button className={button}>Search</button>
+        </form>
+
+        <div className="space-y-2 text-sm">
+          <StackingNavbar
+            label="Status"
+            items={[{ value: "", label: "Any status" }, ...Object.entries(STATUS).map(([value, label]) => ({ value, label }))]}
+            value={filters.status}
+            onChange={(v) => setFilter("status", v)}
+          />
+          <StackingNavbar
+            label="Priority"
+            items={[{ value: "", label: "Any priority" }, ...Object.entries(PRIORITY).map(([value, label]) => ({ value, label }))]}
+            value={filters.priority}
+            onChange={(v) => setFilter("priority", v)}
+          />
+          <StackingNavbar
+            label="Category"
+            items={[{ value: "", label: "Any category" }, ...categories.map((c) => ({ value: String(c.id), label: c.name }))]}
+            value={filters.category}
+            onChange={(v) => setFilter("category", v)}
+          />
+          <StackingNavbar
+            label="Sort"
+            items={[
+              { value: "", label: "Default order" },
+              { value: "deadline", label: "Deadline, soonest" },
+              { value: "-deadline", label: "Deadline, latest" },
+              { value: "-priority", label: "Priority, high first" },
+              { value: "priority", label: "Priority, low first" },
+              { value: "-created_at", label: "Newest" },
+              { value: "created_at", label: "Oldest" },
+            ]}
+            value={filters.ordering}
+            onChange={(v) => setFilter("ordering", v)}
+          />
+          <label className="flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={filters.overdue === "true"}
+              onChange={(e) => setFilter("overdue", e.target.checked ? "true" : "")}
+            />
+            Only overdue
+          </label>
+        </div>
+      </div>
+
+      <div className="space-y-4 rounded-xl border border-line p-4">
+        {notice && (
+          <p role="alert" className="whitespace-pre-line text-sm text-danger">
+            {notice}
+          </p>
+        )}
+
+        {error ? (
+          <div role="alert" className="space-y-2 text-sm text-danger">
+            <p className="whitespace-pre-line">{error}</p>
+            <button className={button} onClick={() => setReloads((n) => n + 1)}>
+              Retry
+            </button>
+          </div>
+        ) : !data ? (
+          <p className="text-sm text-muted">Loading tasks… The server may take up to a minute to wake up.</p>
+        ) : data.results.length === 0 ? (
+          <p className="text-sm text-muted">
+            {JSON.stringify(filters) === JSON.stringify(NO_FILTERS) ? "No tasks yet. Create your first one." : "No tasks match these filters."}
+          </p>
+        ) : (
+          <ul className={`divide-y divide-line ${loading ? "opacity-60" : ""}`}>
+            {data.results.map((t) =>
+              editing !== "new" && editing?.id === t.id ? (
+                <li key={t.id} className="py-3">
+                  <TaskForm
+                    task={t}
+                    categories={categories}
+                    onCancel={() => setEditing(null)}
+                    onSaved={() => {
+                      setEditing(null);
+                      setReloads((n) => n + 1);
+                    }}
+                  />
+                </li>
+              ) : (
+                <li key={t.id} className="flex items-start gap-3 py-3">
+                  <input
+                    type="checkbox"
+                    className="mt-1 size-4"
+                    aria-label={t.status === "done" ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`}
+                    checked={t.status === "done"}
+                    onChange={(e) =>
+                      act(() => api(`/api/tasks/${t.id}/`, { method: "PATCH", body: JSON.stringify({ status: e.target.checked ? "done" : "todo" }) }))
+                    }
+                  />
+                  <div className="min-w-0 flex-1">
+                    <p className={`break-words font-medium ${t.status === "done" ? "text-muted line-through" : ""}`}>{t.title}</p>
+                    {t.description && <p className="whitespace-pre-line break-words text-sm text-muted">{t.description}</p>}
+                    <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
+                      <span className="flex items-center gap-1">
+                        <span className={`size-2 rounded-full ${STATUS_DOT[t.status]}`} />
+                        {STATUS[t.status]}
+                      </span>
+                      <span>{PRIORITY[t.priority]} priority</span>
+                      {categoryName(t.category) && <span>{categoryName(t.category)}</span>}
+                      {t.deadline && <span className={t.is_overdue ? "font-medium text-danger" : ""}>Due {t.deadline}{t.is_overdue && " (overdue)"}</span>}
+                    </p>
+                  </div>
+                  <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
+                    <button className={button} onClick={() => setEditing(t)}>
+                      Edit
+                    </button>
+                    <button
+                      className={`${button} text-danger`}
+                      onClick={() => confirm(`Delete "${t.title}"?`) && act(() => api(`/api/tasks/${t.id}/`, { method: "DELETE" }))}
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </li>
+              ),
+            )}
+          </ul>
+        )}
+
+        {data && data.count > PAGE_SIZE && (
+          <nav className="flex items-center justify-between text-sm" aria-label="Pages">
+            <button className={button} disabled={!data.previous || loading} onClick={() => setPage(page - 1)}>
+              Previous
+            </button>
+            <span className="text-muted">
+              Page {page} of {pages}
+            </span>
+            <button className={button} disabled={!data.next || loading} onClick={() => setPage(page + 1)}>
+              Next
+            </button>
+          </nav>
         )}
       </div>
-
-      {editing === "new" && (
-        <TaskForm
-          categories={categories}
-          onCancel={() => setEditing(null)}
-          onSaved={() => {
-            setEditing(null);
-            setReloads((n) => n + 1);
-          }}
-        />
-      )}
-
-      <form
-        className="flex gap-2"
-        onSubmit={(e) => {
-          e.preventDefault();
-          setFilter("search", String(new FormData(e.currentTarget).get("search")).trim());
-        }}
-      >
-        <label className="flex-1">
-          <span className="sr-only">Search title and description</span>
-          <input name="search" type="search" placeholder="Search tasks" className={field} />
-        </label>
-        <button className={button}>Search</button>
-      </form>
-
-      <div className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">
-        <Select label="Status" value={filters.status} onChange={(v) => setFilter("status", v)}>
-          <option value="">Any status</option>
-          {Object.entries(STATUS).map(([v, l]) => (
-            <option key={v} value={v}>{l}</option>
-          ))}
-        </Select>
-        <Select label="Priority" value={filters.priority} onChange={(v) => setFilter("priority", v)}>
-          <option value="">Any priority</option>
-          {Object.entries(PRIORITY).map(([v, l]) => (
-            <option key={v} value={v}>{l}</option>
-          ))}
-        </Select>
-        <Select label="Category" value={filters.category} onChange={(v) => setFilter("category", v)}>
-          <option value="">Any category</option>
-          {categories.map((c) => (
-            <option key={c.id} value={c.id}>{c.name}</option>
-          ))}
-        </Select>
-        <Select label="Sort" value={filters.ordering} onChange={(v) => setFilter("ordering", v)}>
-          <option value="">Default order</option>
-          <option value="deadline">Deadline, soonest</option>
-          <option value="-deadline">Deadline, latest</option>
-          <option value="-priority">Priority, high first</option>
-          <option value="priority">Priority, low first</option>
-          <option value="-created_at">Newest</option>
-          <option value="created_at">Oldest</option>
-        </Select>
-        <label className="col-span-2 flex items-center gap-2 sm:col-span-4">
-          <input
-            type="checkbox"
-            checked={filters.overdue === "true"}
-            onChange={(e) => setFilter("overdue", e.target.checked ? "true" : "")}
-          />
-          Only overdue
-        </label>
-      </div>
-
-      {notice && (
-        <p role="alert" className="whitespace-pre-line text-sm text-danger">
-          {notice}
-        </p>
-      )}
-
-      {error ? (
-        <div role="alert" className="space-y-2 text-sm text-danger">
-          <p className="whitespace-pre-line">{error}</p>
-          <button className={button} onClick={() => setReloads((n) => n + 1)}>
-            Retry
-          </button>
-        </div>
-      ) : !data ? (
-        <p className="text-sm text-muted">Loading tasks… The server may take up to a minute to wake up.</p>
-      ) : data.results.length === 0 ? (
-        <p className="text-sm text-muted">
-          {JSON.stringify(filters) === JSON.stringify(NO_FILTERS) ? "No tasks yet. Create your first one." : "No tasks match these filters."}
-        </p>
-      ) : (
-        <ul className={`divide-y divide-line ${loading ? "opacity-60" : ""}`}>
-          {data.results.map((t) =>
-            editing !== "new" && editing?.id === t.id ? (
-              <li key={t.id} className="py-3">
-                <TaskForm
-                  task={t}
-                  categories={categories}
-                  onCancel={() => setEditing(null)}
-                  onSaved={() => {
-                    setEditing(null);
-                    setReloads((n) => n + 1);
-                  }}
-                />
-              </li>
-            ) : (
-              <li key={t.id} className="flex items-start gap-3 py-3">
-                <input
-                  type="checkbox"
-                  className="mt-1 size-4"
-                  aria-label={t.status === "done" ? `Mark "${t.title}" not done` : `Mark "${t.title}" done`}
-                  checked={t.status === "done"}
-                  onChange={(e) =>
-                    act(() => api(`/api/tasks/${t.id}/`, { method: "PATCH", body: JSON.stringify({ status: e.target.checked ? "done" : "todo" }) }))
-                  }
-                />
-                <div className="min-w-0 flex-1">
-                  <p className={`break-words font-medium ${t.status === "done" ? "text-muted line-through" : ""}`}>{t.title}</p>
-                  {t.description && <p className="whitespace-pre-line break-words text-sm text-muted">{t.description}</p>}
-                  <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
-                    <span className="flex items-center gap-1">
-                      <span className={`size-2 rounded-full ${STATUS_DOT[t.status]}`} />
-                      {STATUS[t.status]}
-                    </span>
-                    <span>{PRIORITY[t.priority]} priority</span>
-                    {categoryName(t.category) && <span>{categoryName(t.category)}</span>}
-                    {t.deadline && <span className={t.is_overdue ? "font-medium text-danger" : ""}>Due {t.deadline}{t.is_overdue && " (overdue)"}</span>}
-                  </p>
-                </div>
-                <div className="flex shrink-0 flex-col gap-1 sm:flex-row">
-                  <button className={button} onClick={() => setEditing(t)}>
-                    Edit
-                  </button>
-                  <button
-                    className={`${button} text-danger`}
-                    onClick={() => confirm(`Delete "${t.title}"?`) && act(() => api(`/api/tasks/${t.id}/`, { method: "DELETE" }))}
-                  >
-                    Delete
-                  </button>
-                </div>
-              </li>
-            ),
-          )}
-        </ul>
-      )}
-
-      {data && data.count > PAGE_SIZE && (
-        <nav className="flex items-center justify-between text-sm" aria-label="Pages">
-          <button className={button} disabled={!data.previous || loading} onClick={() => setPage(page - 1)}>
-            Previous
-          </button>
-          <span className="text-muted">
-            Page {page} of {pages}
-          </span>
-          <button className={button} disabled={!data.next || loading} onClick={() => setPage(page + 1)}>
-            Next
-          </button>
-        </nav>
-      )}
     </div>
-  );
-}
-
-function Select({ label, value, onChange, children }: { label: string; value: string; onChange: (v: string) => void; children: React.ReactNode }) {
-  return (
-    <label>
-      <span className="sr-only">{label}</span>
-      <select value={value} onChange={(e) => onChange(e.target.value)} className={field}>
-        {children}
-      </select>
-    </label>
   );
 }
 
 function TaskForm({ task, categories, onCancel, onSaved }: { task?: Task; categories: Category[]; onCancel: () => void; onSaved: () => void }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [deadline, setDeadline] = useState(task ? (task.deadline ?? "") : dayFromToday(0));
+  const today = dayFromToday(0);
+  // An overdue task keeps its past date; a min would block saving unrelated edits.
+  const minDeadline = task?.deadline && task.deadline < today ? undefined : today;
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -337,10 +347,28 @@ function TaskForm({ task, categories, onCancel, onSaved }: { task?: Task; catego
             ))}
           </select>
         </label>
-        <label>
-          <span className="mb-1 block text-muted">Deadline</span>
-          <input name="deadline" type="date" defaultValue={task?.deadline ?? ""} className={field} />
-        </label>
+        <div>
+          <label>
+            <span className="mb-1 block text-muted">Deadline</span>
+            {/* Empty date inputs show the browser's dd/mm/yyyy mask; hide it until focused. */}
+            <input
+              name="deadline"
+              type="date"
+              min={minDeadline}
+              value={deadline}
+              onChange={(e) => setDeadline(e.target.value)}
+              data-empty={!deadline}
+              className={`${field} data-[empty=true]:not-focus:text-transparent`}
+            />
+          </label>
+          <div className="mt-1 flex flex-wrap gap-1">
+            {QUICK_DAYS.map(([label, n]) => (
+              <button key={label} type="button" className="rounded-lg border border-line px-2 py-1 text-xs hover:bg-background" onClick={() => setDeadline(n === null ? "" : dayFromToday(n))}>
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
       {error && (
         <p role="alert" className="whitespace-pre-line text-danger">
