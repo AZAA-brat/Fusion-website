@@ -8,7 +8,7 @@ export default function AppLayout({ children }: LayoutProps<"/">) {
     <>
       <header className="border-b border-line bg-surface">
         <div className="mx-auto flex max-w-3xl items-center px-4 py-3 text-sm sm:h-[70px] sm:py-0">
-          <Link href="/tasks" className="-ml-15 mr-auto flex items-center gap-2 text-lg font-semibold">
+          <Link href="/tasks" className="mx-auto flex items-center gap-2 text-lg font-semibold sm:-ml-15 sm:mr-auto">
             <Logo size={28} />
             Fusion
           </Link>
