@@ -64,6 +64,11 @@ body {
   animation: pop-in 450ms cubic-bezier(.34, 1.56, .64, 1) both;
 }
 
+/* The page mounts under the intro; hold its entrance animations until the intro starts fading out. */
+body:has(.intro .wsp-gate:not([data-phase="lift"])) :is(.pop-in, .bar-rise) {
+  animation-play-state: paused !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .pop-in, .bar-rise { animation: none !important; }
 }
