@@ -43,7 +43,7 @@ export default function CategoriesPage() {
 
   return (
     <div data-wide className="grid gap-6 text-sm lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
-      <div className="space-y-4 rounded-xl border border-line p-4">
+      <div className="pop-in space-y-4 rounded-xl border border-line p-4">
         <h1 className="text-xl font-semibold">Categories</h1>
         <NameForm
           submitLabel="Add"
@@ -55,7 +55,7 @@ export default function CategoriesPage() {
         />
       </div>
 
-      <div className="space-y-3 rounded-xl border border-line p-4">
+      <div className="pop-in space-y-3 rounded-xl border border-line p-4" style={{ animationDelay: "80ms" }}>
         {notice && (
           <p role="alert" className="text-danger">
             {notice}
@@ -74,9 +74,9 @@ export default function CategoriesPage() {
           <p className="text-muted">No categories yet.</p>
         ) : (
           <ul className="divide-y divide-line">
-            {categories.map((c) =>
+            {categories.map((c, i) =>
               renaming === c.id ? (
-                <li key={c.id} className="py-2">
+                <li key={c.id} className="pop-in py-2" style={{ animationDelay: `${250 + Math.min(i, 10) * 50}ms` }}>
                   <NameForm
                     initial={c.name}
                     submitLabel="Save"
@@ -93,7 +93,7 @@ export default function CategoriesPage() {
                   />
                 </li>
               ) : (
-                <li key={c.id} className="flex items-center gap-2 py-2">
+                <li key={c.id} className="pop-in flex items-center gap-2 py-2" style={{ animationDelay: `${250 + Math.min(i, 10) * 50}ms` }}>
                   <span className="min-w-0 flex-1 break-words">{c.name}</span>
                   <button className={button} onClick={() => setRenaming(c.id)}>
                     Rename
