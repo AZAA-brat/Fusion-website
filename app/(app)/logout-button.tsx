@@ -19,7 +19,7 @@ export default function LogoutButton({ className, children = "Log out" }: { clas
   }
 
   return (
-    <button onClick={logout} className={className ?? "rounded-lg border border-line px-3 py-1.5 text-sm hover:bg-background"}>
+    <button onClick={logout} className={className ?? "rounded-lg border border-line px-3 py-1.5 text-sm text-danger hover:bg-background"}>
       {children}
     </button>
   );
