@@ -42,9 +42,9 @@ export default function CategoriesPage() {
   }
 
   return (
-    <div className="space-y-4 text-sm">
-      <h1 className="text-xl font-semibold">Categories</h1>
-      <div className="space-y-3">
+    <div data-wide className="grid gap-6 text-sm lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
+      <div className="space-y-4 rounded-xl border border-line p-4">
+        <h1 className="text-xl font-semibold">Categories</h1>
         <NameForm
           submitLabel="Add"
           save={async (name) => {
@@ -53,6 +53,9 @@ export default function CategoriesPage() {
           }}
           onNotFound={() => onChanged()}
         />
+      </div>
+
+      <div className="space-y-3 rounded-xl border border-line p-4">
         {notice && (
           <p role="alert" className="text-danger">
             {notice}
