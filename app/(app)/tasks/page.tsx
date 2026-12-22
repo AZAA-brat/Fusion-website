@@ -103,7 +103,7 @@ export default function TasksPage() {
 
   return (
     <div data-wide className="grid gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:items-start">
-      <div className="space-y-4 rounded-xl border border-line p-4">
+      <div className="pop-in space-y-4 rounded-xl border border-line p-4">
         <div className="flex items-center justify-between gap-2">
           <h1 className="text-xl font-semibold">Tasks</h1>
           {editing !== "new" && (
@@ -182,7 +182,7 @@ export default function TasksPage() {
         </div>
       </div>
 
-      <div className="space-y-4 rounded-xl border border-line p-4">
+      <div className="pop-in space-y-4 rounded-xl border border-line p-4" style={{ animationDelay: "80ms" }}>
         {notice && (
           <p role="alert" className="whitespace-pre-line text-sm text-danger">
             {notice}
@@ -204,9 +204,9 @@ export default function TasksPage() {
           </p>
         ) : (
           <ul className={`divide-y divide-line ${loading ? "opacity-60" : ""}`}>
-            {data.results.map((t) =>
+            {data.results.map((t, i) =>
               editing !== "new" && editing?.id === t.id ? (
-                <li key={t.id} className="py-3">
+                <li key={t.id} className="pop-in py-3" style={{ animationDelay: `${250 + Math.min(i, 10) * 50}ms` }}>
                   <TaskForm
                     task={t}
                     categories={categories}
@@ -218,7 +218,7 @@ export default function TasksPage() {
                   />
                 </li>
               ) : (
-                <li key={t.id} className="flex items-start gap-3 py-3">
+                <li key={t.id} className="pop-in flex items-start gap-3 py-3" style={{ animationDelay: `${250 + Math.min(i, 10) * 50}ms` }}>
                   <input
                     type="checkbox"
                     className="mt-1 size-4"

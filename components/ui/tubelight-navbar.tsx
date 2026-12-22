@@ -1,7 +1,7 @@
 "use client"
 
 import type { ReactNode } from "react"
-import { motion } from "framer-motion"
+import { motion, useReducedMotion } from "framer-motion"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { IconType } from "react-icons"
@@ -23,6 +23,7 @@ export const navItemClass =
 
 export function NavBar({ items, className = "", children }: NavBarProps) {
   const pathname = usePathname()
+  const reduceMotion = useReducedMotion()
 
   return (
     <nav className={`fixed bottom-0 left-1/2 z-50 mb-6 -translate-x-1/2 sm:top-0 sm:bottom-auto sm:mb-0 sm:pt-3 ${className}`}>
@@ -39,10 +40,16 @@ export function NavBar({ items, className = "", children }: NavBarProps) {
               aria-current={isActive ? "page" : undefined}
               className={`${navItemClass} ${isActive ? "bg-line/60 text-foreground" : ""}`}
             >
-              <span className="flex items-center gap-2">
+              {/* initial={false}: pop only when switching to the tab, not on page load */}
+              <motion.span
+                className="flex items-center gap-2"
+                initial={false}
+                animate={{ scale: isActive && !reduceMotion ? [1, 1.18, 0.96, 1] : 1 }}
+                transition={{ duration: 0.4, ease: "easeOut" }}
+              >
                 <Icon size={18} aria-hidden />
                 <span className="hidden md:inline">{item.name}</span>
-              </span>
+              </motion.span>
               {isActive && (
                 <motion.div
                   layoutId="lamp"
